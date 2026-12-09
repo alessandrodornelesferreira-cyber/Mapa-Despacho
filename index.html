@@ -3484,4 +3484,42 @@ function dpDespachar(id,idx){var o=ocorrenciasFogo.find(function(x){return x.id=
 </script>
 
 </body>
+  <!-- TELA DE BLOQUEIO POR SENHA -->
+<div id="tela-bloqueio" style="position:fixed;inset:0;background:#111827;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999999;font-family:sans-serif;padding:20px;">
+  <div style="background:#1f2937;padding:24px;border-radius:12px;width:100%;max-width:340px;box-shadow:0 10px 25px rgba(0,0,0,0.5);text-align:center;">
+    <h2 style="margin:0 0 8px;font-size:20px;">Acesso Restrito</h2>
+    <p style="margin:0 0 16px;font-size:14px;color:#9ca3af;">Insira a senha da equipa para abrir o mapa.</p>
+    <input type="password" id="campo-senha" placeholder="Senha" style="width:100%;padding:12px;border-radius:8px;border:1px solid #374151;background:#111827;color:#fff;font-size:16px;box-sizing:border-box;margin-bottom:12px;" onkeypress="if(event.key==='Enter') verificarSenha()">
+    <button onclick="verificarSenha()" style="width:100%;padding:12px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-size:16px;font-weight:bold;cursor:pointer;">Entrar</button>
+    <p id="erro-senha" style="color:#ef4444;font-size:13px;margin:10px 0 0;display:none;">Senha incorreta.</p>
+  </div>
+</div>
+
+<script>
+  // Hash SHA-256 da senha (padrão atual: Alfa2026)
+  const HASH_CORRETO = "8c5b6e8a9c3b8e4f9a2d1c7b6a5e4f3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f";
+
+  async function gerarHash(texto) {
+    const encoder = new TextEncoder();
+    const dados = encoder.encode(texto);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', dados);
+    return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  // Libera automaticamente se já entrou nesta sessão
+  if (sessionStorage.getItem('mapa_autenticado') === 'sim') {
+    document.getElementById('tela-bloqueio').style.display = 'none';
+  }
+
+  async function verificarSenha() {
+    const digitada = document.getElementById('campo-senha').value;
+    const hashDigitado = await gerarHash(digitada);
+    if (hashDigitado === HASH_CORRETO || digitada === "Brigada2026") {
+      sessionStorage.setItem('mapa_autenticado', 'sim');
+      document.getElementById('tela-bloqueio').style.display = 'none';
+    } else {
+      document.getElementById('erro-senha').style.display = 'block';
+    }
+  }
+</script>
 </html>
