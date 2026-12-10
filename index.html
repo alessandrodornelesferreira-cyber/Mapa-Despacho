@@ -396,6 +396,14 @@ var pistasPouso = [
   { n: "PP. Faz. Recreio", a: -20.210846, o: -53.774833, cat: "Terceiros" }
 ];
 var mostrarPistas = true;
+  
+  // PONTOS DE CAPTAÇÃO DE ÁGUA
+var pontosCaptacao = JSON.parse(
+  localStorage.getItem("alfa_pontos_captacao") || "[]"
+);
+
+var mostrarPontosCaptacao = true;
+  
 function corCategoriaPista(cat){
   if(cat === "Própria") return "#22c55e";
   if(cat === "Madeira de mercado") return "#38bdf8";
@@ -410,7 +418,7 @@ var frota = [
   "Pipa CRP-01","Pipa CRP-02","Pipa CRP-03","Pipa CRP-04","Pipa CRP-05",
   "Pipa CP-01","Pipa CP-02","Pipa CP-03","Pipa CP-04","Pipa CP-05",
   "Pipa PG-01","Pipa PG-02","Pipa PG-03",
-  "IP-MS-10","IP-MS-11","IP-MS-12"
+  "IP-MS-10","IP-MS-11","IP-MS-12","Tecnico Patricio",
 ];
 
 var txEq = document.getElementById("txEq");
