@@ -3372,228 +3372,494 @@ c.addEventListener("click",function(e){
 
 </script>
 
-
 <style>
-#occModal{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:14px;box-sizing:border-box}
-#occModal .occ-card{width:min(520px,100%);max-height:92vh;overflow:auto;background:#111c29;border:1px solid #475569;border-left:4px solid #ef4444;border-radius:12px;padding:14px;box-shadow:0 15px 45px #000}
-#occModal h3{margin:0 0 10px;color:#fca5a5;font-size:16px}
-#occModal label{display:block;margin-top:9px;color:#cbd5e1;font-weight:bold;font-size:11px}
-#occModal input,#occModal textarea,#occModal select{width:100%;box-sizing:border-box;margin-top:4px;padding:9px;background:#0b1220;color:#fff;border:1px solid #475569;border-radius:6px;font-size:13px}
-#occModal textarea{min-height:54px;resize:vertical}
-#occModal .occ-checklist{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:#0b1220;border:1px solid #334155;border-radius:6px;padding:7px;margin-top:5px}
-#occModal .occ-check{display:flex;align-items:center;gap:6px;margin:0;padding:5px;background:#172334;border-radius:5px;font-size:11px;font-weight:normal;color:#e2e8f0}
-#occModal .occ-check input{width:16px;height:16px;margin:0;accent-color:#16a34a}
-#occModal .occ-add{width:30px;height:30px;margin:0;padding:0;border-radius:50%;font-size:20px;line-height:1;background:#7c3aed}
-#occModal .occ-actions{display:flex;gap:8px;margin-top:13px}
-#occModal .occ-steps{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
-#occModal .occ-steps button{padding:9px 5px;font-size:11px;margin:0;background:#334155;border-radius:6px}
-#occModal .occ-photo{padding:7px;margin-top:6px;background:#172334;border-radius:6px;color:#e2e8f0;font-size:11px}
-#occModal .occ-photo span{display:block;font-weight:bold}
-#occModal .occ-photo input{padding:5px;font-size:11px}
-#occModal .occ-photo small{color:#86efac}
-#occModal .occ-actions button{margin:0;padding:10px}
-.occ-marker{font-size:24px;font-weight:bold;text-shadow:0 2px 4px #000}
-#occModal .occ-team-row{display:flex;align-items:flex-end;gap:8px;margin-top:9px}
-#occModal .occ-team-main{flex:1;min-width:0}
-#occModal .occ-team-main label{display:block;margin:0 0 5px}
-#occModal .occ-add{width:42px;height:42px;flex:0 0 42px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-size:27px;font-weight:bold;line-height:1}
-#occModal .occ-support-summary{font-size:11px;color:#94a3b8;margin-top:6px;line-height:1.5;overflow-wrap:anywhere}
-#occModal .occ-support-item{margin-top:6px;padding:7px 9px;background:#0b1220;border-left:3px solid #f59e0b;border-radius:6px;color:#e2e8f0}
-#occModal .occ-support-popup{margin-top:7px;padding:9px;background:#0b1220;border:1px solid #334155;border-radius:9px;max-height:220px;overflow:auto}
-#occModal .occ-support-head{display:flex;justify-content:space-between;color:#e2e8f0;font-size:12px;margin-bottom:7px}
-#occModal .occ-support-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-#occModal .occ-support-option{display:flex;align-items:center;gap:6px;padding:5px;background:#172334;border-radius:6px;color:#e2e8f0;font-size:11px;margin:0}
-#occModal .occ-support-option input{width:16px;height:16px;margin:0}
-#occModal .occ-support-popup>button{width:100%;margin-top:8px;background:#2563eb;padding:8px}
-#occModal .occ-photo input{width:100%;background:#0b1220;border-radius:6px}
-#occModal .occ-photo input::file-selector-button{background:#334155;color:#fff;border:0;border-radius:5px;padding:7px;margin-right:8px}
-#occModal .occ-section{margin:9px 0;padding:8px 10px;background:#111d2c;border:1px solid #334155;border-radius:8px}
-#occModal .occ-section summary{cursor:pointer;color:#cbd5e1;font-size:12px;font-weight:700;padding:3px;list-style:none}
-#occModal .occ-section summary::-webkit-details-marker{display:none}
-#occModal .occ-section summary:after{content:'＋';float:right;color:#60a5fa}
-#occModal .occ-section[open] summary:after{content:'−'}
-#occModal .occ-section>label:first-of-type{margin-top:10px}
+#relatorioModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(2, 6, 23, 0.85);
+  backdrop-filter: blur(4px);
+  padding: 16px;
+  overflow-y: auto;
+  font-family: Arial, Helvetica, sans-serif;
+}
+#relatorioModal.aberto {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.rel-card {
+  width: 100%;
+  max-width: 780px;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  margin: auto;
+}
+.rel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #1e293b;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+}
+.rel-header h3 {
+  margin: 0;
+  font-size: 18px;
+  color: #38bdf8;
+}
+.rel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.rel-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  color: #fff;
+}
+.rel-btn-copy { background: #2563eb; }
+.rel-btn-print { background: #0f766e; }
+.rel-btn-close { background: #475569; }
+.rel-folha {
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 8px;
+  padding: 20px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.rel-folha-titulo {
+  text-align: center;
+  border-bottom: 2px solid #0f172a;
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+}
+.rel-folha-titulo h4 {
+  margin: 0;
+  font-size: 16px;
+  text-transform: uppercase;
+}
+.rel-folha-titulo small {
+  color: #475569;
+  font-size: 11px;
+}
+.rel-secao {
+  margin-top: 14px;
+}
+.rel-secao-titulo {
+  background: #e2e8f0;
+  color: #0f172a;
+  font-weight: bold;
+  font-size: 12px;
+  padding: 5px 8px;
+  border-left: 4px solid #0f766e;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+.rel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px 14px;
+}
+.rel-campo {
+  border-bottom: 1px dashed #cbd5e1;
+  padding-bottom: 4px;
+}
+.rel-campo span {
+  display: block;
+  font-size: 10px;
+  color: #475569;
+  text-transform: uppercase;
+}
+.rel-campo strong {
+  font-size: 12.5px;
+  color: #0f172a;
+  word-break: break-word;
+}
+.rel-obs {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 8px 10px;
+  white-space: pre-wrap;
+  min-height: 36px;
+}
+.rel-fotos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin-top: 6px;
+}
+.rel-foto-box {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 6px;
+  text-align: center;
+  background: #f8fafc;
+}
+.rel-foto-box img {
+  max-width: 100%;
+  max-height: 170px;
+  object-fit: cover;
+  border-radius: 4px;
+  display: block;
+  margin: 0 auto 6px;
+}
+.rel-toast {
+  font-size: 12px;
+  color: #4ade80;
+  align-self: center;
+}
+@media print {
+  body * { visibility: hidden !important; }
+  #relatorioModal, #relatorioModal * { visibility: visible !important; }
+  #relatorioModal {
+    position: static !important;
+    background: #fff !important;
+    padding: 0 !important;
+  }
+  .rel-card {
+    border: none !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+  .rel-header, .rel-actions { display: none !important; }
+  .rel-folha { padding: 0 !important; }
+}
 </style>
-<div id="occModal">
- <div class="occ-card">
-  <h3 id="occTitle">🔥 Cadastro da ocorrência de fogo</h3>
-  <div id="occCoord" style="font-size:11px;color:#94a3b8"></div>
-  <label>Foco em combate / identificação</label><input id="occFoco" placeholder="Ex.: Foco 01 - Projeto / UP">
 
-  <div class="occ-team-row">
-   <div class="occ-team-main"><label>🚒 Equipe acionada</label><select id="occEquipeDeslocamento" onchange="exibirDadosDeslocamento()"></select></div>
-   <button type="button" class="occ-add" onclick="alternarEquipesApoio()" aria-label="Adicionar equipes de apoio" title="Adicionar equipes de apoio">+</button>
-  </div>
-  <div id="occApoioPopup" class="occ-support-popup" style="display:none"></div>
-  <div id="occDistTempo" style="margin-top:5px;color:#fbbf24;font-size:12px">Distância e previsão de chegada conforme posição da equipe no mapa.</div>
-  <div id="occApoioResumo" class="occ-support-summary">Nenhuma equipe de apoio selecionada</div>
+<div id="relatorioModal" role="dialog" aria-modal="true" aria-labelledby="relModalTitulo">
+  <div class="rel-card">
+    <div class="rel-header">
+      <h3 id="relModalTitulo">📄 Relatório de Ocorrência de Incêndio (RIB/MS)</h3>
+      <button type="button" class="rel-btn rel-btn-close" onclick="fecharModalRelatorio()">✕ Fechar</button>
+    </div>
 
-  <details class="occ-section" open><summary>Fazenda e horários</summary>
-   <label>Nome da fazenda (mais próxima ou pesquisar)</label>
-   <input id="occFazendaBusca" type="text" placeholder="Pesquisar fazenda ou manter a mais próxima...">
-   <select id="occFazenda"></select>
-   <label>Horário do acionamento</label><input id="occHorarioAcionado" type="time">
-   <label>Horário do início do combate</label><input id="occHorarioCombate" type="time">
-   <label>Horário da finalização do combate</label><input id="occHorarioFinal" type="time">
-   <label>Horário do início do rescaldo</label><input id="occHorarioRescaldo" type="time">
-   <label>Horário do final do rescaldo</label><input id="occHorarioFimRescaldo" type="time">
-  </details>
+    <div class="rel-actions">
+      <button type="button" class="rel-btn rel-btn-copy" onclick="copiarRelatorioTexto()">📋 Copiar texto do relatório</button>
+      <button type="button" class="rel-btn rel-btn-print" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button>
+      <span id="relStatusMsg" class="rel-toast"></span>
+    </div>
 
-  <details class="occ-section"><summary>📄 Dados complementares do relatório RIB/MS</summary>
-   <label>Data da ocorrência</label><input id="occRelData" type="date">
-   <label>Município</label><input id="occRelMunicipio" placeholder="Ribas do Rio Pardo">
-   <label>Núcleo</label><input id="occRelNucleo" placeholder="Ex.: CS7">
-   <label>UP de referência</label><input id="occRelUP" placeholder="Ex.: C1AO28">
-   <label>TR</label><select id="occRelTR"><option>Não</option><option>Sim</option></select>
-   <label>Tipo de madeira / material</label><input id="occRelMadeira" placeholder="Ex.: Carreta">
-   <label>Área atingida (ha/m³)</label><input id="occRelArea" placeholder="Ex.: Não Houve">
-   <label>Causa provável</label><input id="occRelCausa" placeholder="Ex.: Acidental">
-   <label>Horário da denúncia</label><input id="occRelDenuncia" type="time">
-   <label>Empresas presentes</label><input id="occRelEmpresas" placeholder="Suzano / SWG / Corpo de Bombeiros">
-   <label>Quantidade de brigadistas</label><input id="occRelBrigadistas" type="number" min="0" placeholder="0">
-   <b style="display:block;margin:10px 0 5px;color:#93c5fd">Estrutura utilizada — Suzano</b>
-   <label>Caminhão pipa</label><input id="occRelSuzPipa" type="number" min="0" value="0">
-   <label>Veículos leves</label><input id="occRelSuzLeves" type="number" min="0" value="0">
-   <label>Multitarefas</label><input id="occRelSuzMulti" type="number" min="0" value="0">
-   <label>Máquinas de linha amarela</label><input id="occRelSuzMaquinas" type="number" min="0" value="0">
-   <b style="display:block;margin:10px 0 5px;color:#93c5fd">Estrutura utilizada — terceiros</b>
-   <label>Caminhão pipa</label><input id="occRelTerPipa" type="number" min="0" value="0">
-   <label>Veículos leves</label><input id="occRelTerLeves" type="number" min="0" value="0">
-   <label>Multitarefas</label><input id="occRelTerMulti" type="number" min="0" value="0">
-   <label>Máquinas de linha amarela</label><input id="occRelTerMaquinas" type="number" min="0" value="0">
-   <label>Observações</label><textarea id="occRelObs" placeholder="Descreva o atendimento e o resultado da ocorrência"></textarea>
-  </details>
-  <details class="occ-section"><summary>📎 Anexar fotos da ocorrência</summary>
-  <div class="occ-photo"><span>🔥 Fogo no início do combate</span><input id="occFoto_inicioCombate" type="file" accept="image/*" onchange="anexarFotoOcorrencia('inicioCombate',this)"><small id="occFotoStatus_inicioCombate">Nenhuma foto anexada</small></div>
-  <div class="occ-photo"><span>💧 Fogo no início do rescaldo</span><input id="occFoto_inicioRescaldo" type="file" accept="image/*" onchange="anexarFotoOcorrencia('inicioRescaldo',this)"><small id="occFotoStatus_inicioRescaldo">Nenhuma foto anexada</small></div>
-  <div class="occ-photo"><span>✅ Fogo ao final do combate</span><input id="occFoto_fimCombate" type="file" accept="image/*" onchange="anexarFotoOcorrencia('fimCombate',this)"><small id="occFotoStatus_fimCombate">Nenhuma foto anexada</small></div>
-  </details>
-  <label>Andamento da ocorrência — avance conforme a equipe atuar</label>
-  <div id="occPreview" style="margin-top:5px;padding:8px;border-radius:6px;background:#0b1220;color:#e2e8f0;font-size:12px">🚒 Equipe em deslocamento</div>
-  <div class="occ-steps">
-   <button type="button" onclick="mudarEtapaOcorrencia('deslocamento')">🚒 Em deslocamento</button>
-   <button type="button" onclick="mudarEtapaOcorrencia('chegou')">📍 Chegou ao local</button>
-   <button type="button" onclick="mudarEtapaOcorrencia('combate')">🔥 Iniciar combate</button>
-   <button type="button" onclick="mudarEtapaOcorrencia('rescaldo')">💧 Iniciar rescaldo</button>
-   <button type="button" onclick="mudarEtapaOcorrencia('combatido')">✅ Finalizar combate</button>
+    <div id="relatorioConteudo" class="rel-folha"></div>
   </div>
-  <div id="occResumoEtapas" style="margin-top:8px;padding:9px;background:#172334;border-radius:6px;color:#e2e8f0;font-size:11px;line-height:1.6"></div>
-  <input id="occStatus" type="hidden" value="deslocamento">
-  <div class="occ-actions">
-   <button id="occRemoveFocusBtn" type="button" onclick="removerFocoOcorrencia(ocorrenciaEmEdicao)" style="background:#92400e;display:none;flex:1;min-height:42px;font-weight:bold">📍 REMOVER FOCO</button>
-   <button id="occDeleteBtn" type="button" onclick="excluirOcorrenciaFogo(ocorrenciaEmEdicao)" style="background:#b91c1c;display:none;flex:1;min-height:42px;font-weight:bold">🗑️ EXCLUIR OCORRÊNCIA</button>
-   <button onclick="salvarOcorrenciaFogo()" style="background:#16a34a;flex:1">💾 Salvar no mapa</button>
-   <button id="occCloseReportBtn" onclick="encerrarGerarRelatorio()" style="background:#0f766e;flex:1 1 100%;font-weight:bold">🏁 Encerrar ocorrência e gerar relatório</button>
-   <button onclick="fecharCadastroOcorrencia()" style="background:#475569;flex:1">Cancelar</button>
-  </div>
- </div>
 </div>
+
 <script>
 (function(){
-  const inputBuscaFazenda = document.getElementById('occFazendaBusca');
-  const selectFazenda = document.getElementById('occFazenda');
-  if (inputBuscaFazenda && selectFazenda) {
-    let opcoesOriginais = [];
+  // Garante type="button" nos botões do modal de ocorrência para evitar submit acidental
+  document.querySelectorAll('#occModal .occ-actions button').forEach(btn => {
+    if (!btn.getAttribute('type')) btn.setAttribute('type', 'button');
+  });
 
-    const sincronizarOpcoes = () => {
-      const atuais = Array.from(selectFazenda.options).map(o => ({
-        value: o.value,
-        text: o.text,
-        selected: o.selected
-      }));
-      if (atuais.length > 0 && (!inputBuscaFazenda.value.trim() || opcoesOriginais.length === 0)) {
-        opcoesOriginais = atuais;
-      }
-    };
-
-    const filtrarFazendas = () => {
-      sincronizarOpcoes();
-      const termo = inputBuscaFazenda.value.trim().toLowerCase();
-      const valorAtual = selectFazenda.value;
-      const base = opcoesOriginais.length ? opcoesOriginais : Array.from(selectFazenda.options).map(o => ({
-        value: o.value, text: o.text, selected: o.selected
-      }));
-
-      const filtradas = termo
-        ? base.filter(item => item.text.toLowerCase().includes(termo) || item.value.toLowerCase().includes(termo))
-        : base;
-
-      selectFazenda.innerHTML = '';
-      (filtradas.length ? filtradas : base).forEach((item, idx) => {
-        const opt = document.createElement('option');
-        opt.value = item.value;
-        opt.text = item.text;
-        if (item.value === valorAtual || (!termo && item.selected) || (!termo && idx === 0 && !valorAtual)) {
-          opt.selected = true;
-        }
-        selectFazenda.appendChild(opt);
-      });
-    };
-
-    inputBuscaFazenda.addEventListener('input', filtrarFazendas);
-    const obsSelect = new MutationObserver(() => {
-      if (!inputBuscaFazenda.value.trim()) sincronizarOpcoes();
-    });
-    obsSelect.observe(selectFazenda, { childList: true });
+  function valorCampo(id, fallback = '-') {
+    const el = document.getElementById(id);
+    if (!el) return fallback;
+    const v = (el.value ?? '').toString().trim();
+    return v !== '' ? v : fallback;
   }
 
-  function obterTempoEDistanciaEquipe(nomeEquipe) {
-    if (typeof calcularDistanciaEquipe === 'function') {
-      const res = calcularDistanciaEquipe(nomeEquipe);
-      if (res) return {
-        km: res.km ?? res.distancia ?? '--',
-        tempo: res.tempo ?? res.eta ?? '--'
+  function textoSelect(id, fallback = '-') {
+    const el = document.getElementById(id);
+    if (!el) return fallback;
+    const opt = el.options && el.selectedIndex >= 0 ? el.options[el.selectedIndex] : null;
+    const txt = (opt ? opt.text : el.value || '').trim();
+    return txt !== '' ? txt : fallback;
+  }
+
+  function escaparHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function obterEquipesApoioSelecionadas() {
+    const checks = Array.from(document.querySelectorAll('#occApoioPopup input[type="checkbox"]:checked'));
+    if (checks.length) {
+      return checks
+        .map(cb => (cb.value || cb.dataset.equipe || cb.closest('label')?.textContent || '').trim())
+        .filter(Boolean);
+    }
+    const resumo = (document.getElementById('occApoioResumo')?.innerText || '').trim();
+    if (!resumo || resumo.toLowerCase().includes('nenhuma equipe de apoio')) return [];
+    return resumo.split('\n').map(l => l.trim()).filter(Boolean);
+  }
+
+  function obterFotosAnexadas() {
+    const itens = [
+      { id: 'occFoto_inicioCombate', statusId: 'occFotoStatus_inicioCombate', rotulo: 'Início do combate' },
+      { id: 'occFoto_inicioRescaldo', statusId: 'occFotoStatus_inicioRescaldo', rotulo: 'Início do rescaldo' },
+      { id: 'occFoto_fimCombate', statusId: 'occFotoStatus_fimCombate', rotulo: 'Final do combate' }
+    ];
+
+    // Se existir um objeto global de fotos anexadas (ex.: fotosOcorrenciaAtual), tenta usar também
+    const cacheGlobal = window.fotosOcorrenciaAtual || window.fotosOcorrencia || null;
+
+    return itens.map(item => {
+      const input = document.getElementById(item.id);
+      const statusTxt = (document.getElementById(item.statusId)?.textContent || '').trim();
+      let src = '';
+
+      if (cacheGlobal && typeof cacheGlobal === 'object') {
+        const chave = item.id.replace('occFoto_', '');
+        if (typeof cacheGlobal[chave] === 'string') src = cacheGlobal[chave];
+        else if (cacheGlobal[chave]?.dataUrl) src = cacheGlobal[chave].dataUrl;
+      }
+
+      if (!src && input && input.files && input.files[0]) {
+        src = URL.createObjectURL(input.files[0]);
+      }
+
+      return {
+        rotulo: item.rotulo,
+        src,
+        descricao: src ? 'Foto anexada' : (statusTxt || 'Nenhuma foto anexada')
       };
-    }
-    return { km: 'A calcular', tempo: 'A calcular' };
-  }
-
-  function formatarListaApoio() {
-    const resumoEl = document.getElementById('occApoioResumo');
-    const popupEl = document.getElementById('occApoioPopup');
-    if (!resumoEl) return;
-
-    const selecionadas = Array.from(document.querySelectorAll('#occApoioPopup input[type="checkbox"]:checked'))
-      .map(cb => cb.value || cb.dataset.equipe || cb.closest('label')?.textContent?.trim())
-      .filter(Boolean);
-
-    if (!selecionadas.length && (!popupEl || popupEl.style.display === 'none')) {
-      if (!resumoEl.dataset.customRendered) {
-        resumoEl.textContent = 'Nenhuma equipe de apoio selecionada';
-      }
-      return;
-    }
-
-    if (selecionadas.length) {
-      resumoEl.dataset.customRendered = '1';
-      resumoEl.innerHTML = selecionadas.map(eq => {
-        const info = obterTempoEDistanciaEquipe(eq);
-        return `<div class="occ-support-item">
-          <div><strong>Equipe de apoio:</strong> ${eq}</div>
-          <div><strong>Tempo:</strong> ${info.tempo} &nbsp;|&nbsp; <strong>Distância:</strong> ${info.km} km</div>
-        </div>`;
-      }).join('');
-    }
-  }
-
-  const apoioResumo = document.getElementById('occApoioResumo');
-  if (apoioResumo) {
-    const obsApoio = new MutationObserver(() => {
-      if (obsApoio._paused) return;
-      obsApoio._paused = true;
-      formatarListaApoio();
-      obsApoio._paused = false;
-    });
-    obsApoio.observe(apoioResumo, { childList: true, characterData: true, subtree: true });
-    document.addEventListener('change', (e) => {
-      if (e.target && e.target.closest('#occApoioPopup')) {
-        formatarListaApoio();
-      }
     });
   }
+
+  function montarDadosRelatorio() {
+    const dataOcorr = valorCampo('occRelData', new Date().toISOString().slice(0, 10));
+    const foco = valorCampo('occFoco');
+    const coord = (document.getElementById('occCoord')?.textContent || '').trim() || '-';
+    const fazenda = textoSelect('occFazenda');
+    const equipePrincipal = textoSelect('occEquipeDeslocamento');
+    const distTempo = (document.getElementById('occDistTempo')?.textContent || '').trim() || '-';
+    const apoio = obterEquipesApoioSelecionadas();
+    const andamento = (document.getElementById('occPreview')?.textContent || '').trim() || valorCampo('occStatus');
+    const resumoEtapas = (document.getElementById('occResumoEtapas')?.innerText || '').trim() || '-';
+
+    return {
+      dataOcorr,
+      foco,
+      coord,
+      fazenda,
+      equipePrincipal,
+      distTempo,
+      apoioTexto: apoio.length ? apoio.join(', ') : 'Nenhuma equipe de apoio selecionada',
+      horarios: {
+        denuncia: valorCampo('occRelDenuncia'),
+        acionado: valorCampo('occHorarioAcionado'),
+        combate: valorCampo('occHorarioCombate'),
+        finalCombate: valorCampo('occHorarioFinal'),
+        rescaldo: valorCampo('occHorarioRescaldo'),
+        fimRescaldo: valorCampo('occHorarioFimRescaldo')
+      },
+      rib: {
+        municipio: valorCampo('occRelMunicipio', 'Ribas do Rio Pardo'),
+        nucleo: valorCampo('occRelNucleo'),
+        up: valorCampo('occRelUP'),
+        tr: textoSelect('occRelTR'),
+        madeira: valorCampo('occRelMadeira'),
+        area: valorCampo('occRelArea'),
+        causa: valorCampo('occRelCausa'),
+        empresas: valorCampo('occRelEmpresas'),
+        brigadistas: valorCampo('occRelBrigadistas', '0')
+      },
+      suzano: {
+        pipa: valorCampo('occRelSuzPipa', '0'),
+        leves: valorCampo('occRelSuzLeves', '0'),
+        multi: valorCampo('occRelSuzMulti', '0'),
+        maquinas: valorCampo('occRelSuzMaquinas', '0')
+      },
+      terceiros: {
+        pipa: valorCampo('occRelTerPipa', '0'),
+        leves: valorCampo('occRelTerLeves', '0'),
+        multi: valorCampo('occRelTerMulti', '0'),
+        maquinas: valorCampo('occRelTerMaquinas', '0')
+      },
+      andamento,
+      resumoEtapas,
+      obs: valorCampo('occRelObs'),
+      fotos: obterFotosAnexadas()
+    };
+  }
+
+  function renderizarHtmlRelatorio(d) {
+    const fotosHtml = d.fotos.map(f => `
+      <div class="rel-foto-box">
+        ${f.src ? `<img src="${escaparHtml(f.src)}" alt="${escaparHtml(f.rotulo)}">` : ''}
+        <div><strong>${escaparHtml(f.rotulo)}</strong></div>
+        <small style="color:#475569">${escaparHtml(f.descricao)}</small>
+      </div>
+    `).join('');
+
+    return `
+      <div class="rel-folha-titulo">
+        <h4>Registro e Relatório de Ocorrência de Incêndio — RIB/MS</h4>
+        <small>Gerado em ${new Date().toLocaleString('pt-BR')}</small>
+      </div>
+
+      <div class="rel-secao">
+        <div class="rel-secao-titulo">1. Identificação e Localização</div>
+        <div class="rel-grid">
+          <div class="rel-campo"><span>Data da ocorrência</span><strong>${escaparHtml(d.dataOcorr)}</strong></div>
+          <div class="rel-campo"><span>Foco / Identificação</span><strong>${escaparHtml(d.foco)}</strong></div>
+          <div class="rel-campo"><span>Fazenda</span><strong>${escaparHtml(d.fazenda)}</strong></div>
+          <div class="rel-campo"><span>Coordenadas</span><strong>${escaparHtml(d.coord)}</strong></div>
+          <div class="rel-campo"><span>Município</span><strong>${escaparHtml(d.rib.municipio)}</strong></div>
+          <div class="rel-campo"><span>Núcleo</span><strong>${escaparHtml(d.rib.nucleo)}</strong></div>
+          <div class="rel-campo"><span>UP de referência</span><strong>${escaparHtml(d.rib.up)}</strong></div>
+          <div class="rel-campo"><span>TR</span><strong>${escaparHtml(d.rib.tr)}</strong></div>
+        </div>
+      </div>
+
+      <div class="rel-secao">
+        <div class="rel-secao-titulo">2. Equipes e Deslocamento</div>
+        <div class="rel-grid">
+          <div class="rel-campo"><span>Equipe acionada</span><strong>${escaparHtml(d.equipePrincipal)}</strong></div>
+          <div class="rel-campo"><span>Distância / Previsão</span><strong>${escaparHtml(d.distTempo)}</strong></div>
+          <div class="rel-campo" style="grid-column: 1 / -1;"><span>Equipes de apoio</span><strong>${escaparHtml(d.apoioTexto)}</strong></div>
+        </div>
+      </div>
+
+      <div class="rel-secao">
+        <div class="rel-secao-titulo">3. Horários Operacionais</div>
+        <div class="rel-grid">
+          <div class="rel-campo"><span>Denúncia</span><strong>${escaparHtml(d.horarios.denuncia)}</strong></div>
+          <div class="rel-campo"><span>Acionamento</span><strong>${escaparHtml(d.horarios.acionado)}</strong></div>
+          <div class="rel-campo"><span>Início do combate</span><strong>${escaparHtml(d.horarios.combate)}</strong></div>
+          <div class="rel-campo"><span>Final do combate</span><strong>${escaparHtml(d.horarios.finalCombate)}</strong></div>
+          <div class="rel-campo"><span>Início do rescaldo</span><strong>${escaparHtml(d.horarios.rescaldo)}</strong></div>
+          <div class="rel-campo"><span>Final do rescaldo</span><strong>${escaparHtml(d.horarios.fimRescaldo)}</strong></div>
+        </div>
+      </div>
+
+      <div class="rel-secao">
+        <div class="rel-secao-titulo">4. Detalhes da Ocorrência e Efetivo</div>
+        <div class="rel-grid">
+          <div class="rel-campo"><span>Tipo de madeira / material</span><strong>${escaparHtml(d.rib.madeira)}</strong></div>
+          <div class="rel-campo"><span>Área atingida (ha/m³)</span><strong>${escaparHtml(d.rib.area)}</strong></div>
+          <div class="rel-campo"><span>Causa provável</span><strong>${escaparHtml(d.rib.causa)}</strong></div>
+          <div class="rel-campo"><span>Brigadistas</span><strong>${escaparHtml(d.rib.brigadistas)}</strong></div>
+          <div class="rel-campo" style="grid-column: 1 / -1;"><span>Empresas presentes</span><strong>${escaparHtml(d.rib.empresas)}</strong></div>
+        </div>
+      </div>
+
+      <div class="rel-secao">
+        <div class="rel-secao-titulo">5. Estrutura Utilizada — Suzano</div>
+        <div class="rel-grid">
+          <div class="rel-campo"><span>Caminhão pipa</span><strong>${escaparHtml(d.suzano.pipa)}</strong></div>
+          <div class="rel-campo"><span>Veículos leves</span><strong>${escaparHtml(d.suzano.leves)}</strong></div>
+          <div class="rel-campo"><span>Multitarefas</span><strong>${escaparHtml(d.suzano.multi)}</strong></div>
+          <div class="rel-campo"><span>Linha amarela</span><strong>${escaparHtml(d.suzano.maquinas)}</strong></div>
+        </div>
+      </div>
+
+      <div class="rel-secao">
+        <div class="rel-secao-titulo">6. Estrutura Utilizada — Terceiros</div>
+        <div class="rel-grid">
+          <div class="rel-campo"><span>Caminhão pipa</span><strong>${escaparHtml(d.terceiros.pipa)}</strong></div>
+          <div class="rel-campo"><span>Veículos leves</span><strong>${escaparHtml(d.terceiros.leves)}</strong></div>
+          <div class="rel-campo"><span>Multitarefas</span><strong>${escaparHtml(d.terceiros.multi)}</strong></div>
+          <div class="rel-campo"><span>Linha amarela</span><strong>${escaparHtml(d.terceiros.maquinas)}</strong></div>
+        </div>
+      </div>
+
+      <div class="rel-secao">
+        <div class="rel-secao-titulo">7. Andamento, Etapas e Observações</div>
+        <div class="rel-grid" style="margin-bottom:8px;">
+          <div class="rel-campo"><span>Situação atual</span><strong>${escaparHtml(d.andamento)}</strong></div>
+          <div class="rel-campo"><span>Registro de etapas</span><strong>${escaparHtml(d.resumoEtapas)}</strong></div>
+        </div>
+        <div class="rel-obs">${escaparHtml(d.obs)}</div>
+      </div>
+
+      <div class="rel-secao">
+        <div class="rel-secao-titulo">8. Registro Fotográfico</div>
+        <div class="rel-fotos">${fotosHtml}</div>
+      </div>
+    `;
+  }
+
+  function montarTextoRelatorio(d) {
+    return [
+      'RELATÓRIO DE OCORRÊNCIA DE INCÊNDIO — RIB/MS',
+      `Data: ${d.dataOcorr} | Foco: ${d.foco}`,
+      `Fazenda: ${d.fazenda} | Coordenadas: ${d.coord}`,
+      `Município: ${d.rib.municipio} | Núcleo: ${d.rib.nucleo} | UP: ${d.rib.up} | TR: ${d.rib.tr}`,
+      `Equipe acionada: ${d.equipePrincipal} (${d.distTempo})`,
+      `Equipes de apoio: ${d.apoioTexto}`,
+      `Horários — Denúncia: ${d.horarios.denuncia} | Acionamento: ${d.horarios.acionado} | Combate: ${d.horarios.combate} | Fim combate: ${d.horarios.finalCombate} | Rescaldo: ${d.horarios.rescaldo} | Fim rescaldo: ${d.horarios.fimRescaldo}`,
+      `Material: ${d.rib.madeira} | Área: ${d.rib.area} | Causa: ${d.rib.causa} | Brigadistas: ${d.rib.brigadistas}`,
+      `Empresas presentes: ${d.rib.empresas}`,
+      `Suzano — Pipa: ${d.suzano.pipa} | Leves: ${d.suzano.leves} | Multitarefas: ${d.suzano.multi} | Linha amarela: ${d.suzano.maquinas}`,
+      `Terceiros — Pipa: ${d.terceiros.pipa} | Leves: ${d.terceiros.leves} | Multitarefas: ${d.terceiros.multi} | Linha amarela: ${d.terceiros.maquinas}`,
+      `Andamento: ${d.andamento}`,
+      `Etapas: ${d.resumoEtapas}`,
+      `Observações: ${d.obs}`,
+      `Fotos: ${d.fotos.map(f => `${f.rotulo} (${f.descricao})`).join(' | ')}`
+    ].join('\n');
+  }
+
+  window.encerrarGerarRelatorio = function encerrarGerarRelatorio() {
+    try {
+      // Se existir função de salvar ocorrência antes de encerrar, chama com segurança
+      if (typeof salvarOcorrenciaFogo === 'function') {
+        try { salvarOcorrenciaFogo(); } catch (e) { console.warn('Aviso ao salvar antes do relatório:', e); }
+      }
+
+      const dados = montarDadosRelatorio();
+      window._ultimoRelatorioTexto = montarTextoRelatorio(dados);
+
+      const container = document.getElementById('relatorioConteudo');
+      const modal = document.getElementById('relatorioModal');
+      const msg = document.getElementById('relStatusMsg');
+      if (msg) msg.textContent = '';
+
+      if (container) {
+        container.innerHTML = renderizarHtmlRelatorio(dados);
+      }
+      if (modal) {
+        modal.classList.add('aberto');
+      }
+    } catch (err) {
+      console.error('Erro ao gerar relatório:', err);
+      alert('Não foi possível montar o relatório. Verifique o Console (F12).');
+    }
+  };
+
+  window.fecharModalRelatorio = function fecharModalRelatorio() {
+    const modal = document.getElementById('relatorioModal');
+    if (modal) modal.classList.remove('aberto');
+  };
+
+  window.copiarRelatorioTexto = async function copiarRelatorioTexto() {
+    const texto = window._ultimoRelatorioTexto || '';
+    const msg = document.getElementById('relStatusMsg');
+    if (!texto) return;
+
+    try {
+      await navigator.clipboard.writeText(texto);
+      if (msg) msg.textContent = '✓ Texto copiado!';
+    } catch (_) {
+      const ta = document.createElement('textarea');
+      ta.value = texto;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      if (msg) msg.textContent = '✓ Texto copiado!';
+    }
+  };
 })();
 </script>
-
 <!-- PAINEL DE DESPACHO OPERACIONAL -->
 <style>
 #rail #dispatchLaunch{width:100%;margin:0;padding:6px 4px;background:#0f766e;color:#fff;border:1px solid #2dd4bf;border-radius:7px;font-weight:800;font-size:10px;line-height:1.15;box-shadow:0 2px 6px #0006;display:flex;align-items:center;justify-content:flex-start;gap:5px;text-align:left}
