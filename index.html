@@ -171,10 +171,34 @@
   #fireSimBox .fs-m-lbl { font-size:8.5px; color:#94a3b8; }
   #fireSimBox .fs-legend { display:flex; justify-content:space-between; font-size:9px; color:#cbd5e1; margin-top:4px; padding-top:4px; border-top:1px solid #1e293b; }
   .btn-fogo-ativo { background:#dc2626 !important; box-shadow:0 0 0 2px #fbbf24 !important; }
+  .btn-captacao-ativo { background:#0369a1 !important; box-shadow:0 0 0 2px #7dd3fc !important; }
 
 </style>
 </head>
 <body>
+<div id="authLockOverlay" style="position:fixed;inset:0;z-index:999999;background:radial-gradient(circle at top,#132032 0%,#080c12 75%);display:flex;align-items:center;justify-content:center;padding:20px;font-family:Arial,sans-serif;">
+  <div style="width:100%;max-width:340px;background:rgba(15,23,36,0.96);border:1px solid rgba(51,65,85,0.9);border-top:3px solid #00d285;border-radius:14px;padding:24px 20px;box-shadow:0 20px 50px rgba(0,0,0,0.85);text-align:center;color:#f8fafc;">
+    <div style="width:48px;height:48px;margin:0 auto 12px;border-radius:12px;background:rgba(0,210,133,0.14);border:1px solid rgba(0,210,133,0.4);display:flex;align-items:center;justify-content:center;font-size:22px;">🔒</div>
+    <div style="font-size:17px;font-weight:bold;letter-spacing:0.3px;margin-bottom:4px;">Acesso Restrito</div>
+    <div style="font-size:12px;color:#94a3b8;margin-bottom:18px;">Mapa Operacional &bull; Login ADM e Senha</div>
+    <form id="authLockForm" onsubmit="return verificarSenhaAcesso(event)" style="display:flex;flex-direction:column;gap:10px;text-align:left;">
+      <div>
+        <label for="authLoginAdmInput" style="display:block;font-size:11.5px;font-weight:bold;color:#cbd5e1;margin-bottom:4px;">Login ADM</label>
+        <input id="authLoginAdmInput" type="text" placeholder="Digite o login ADM..." autocomplete="username" required style="width:100%;height:42px;margin:0;padding:0 12px;border-radius:9px;border:1px solid #334155;background:#0b111a;color:#fff;font-size:14px;outline:none;box-sizing:border-box;font-weight:normal;" />
+      </div>
+      <div>
+        <label for="authLockInput" style="display:block;font-size:11.5px;font-weight:bold;color:#cbd5e1;margin-bottom:4px;">Senha</label>
+        <div style="position:relative;width:100%;height:42px;display:flex;align-items:center;">
+          <input id="authLockInput" type="password" placeholder="Digite a senha..." autocomplete="current-password" required style="width:100%;height:42px;margin:0;padding:0 42px 0 12px;border-radius:9px;border:1px solid #334155;background:#0b111a;color:#fff;font-size:14px;outline:none;box-sizing:border-box;font-weight:normal;" />
+          <button type="button" id="toggleSenhaBtn" onclick="alternarVisibilidadeSenha()" title="Mostrar/ocultar senha" aria-label="Mostrar ou ocultar senha" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;margin:0;padding:0;background:transparent;border:0;border-radius:6px;color:#94a3b8;cursor:pointer;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;">👁️</button>
+        </div>
+      </div>
+      <div id="authLockErro" style="display:none;color:#f87171;font-size:11.5px;font-weight:bold;text-align:left;">Login ADM ou senha incorretos. Tente novamente.</div>
+      <button type="submit" style="width:100%;height:42px;margin-top:4px;padding:0 12px;border:0;border-radius:9px;background:#00d285;color:#052e1e;font-weight:bold;font-size:13.5px;cursor:pointer;box-shadow:0 4px 14px rgba(0,210,133,0.3);">Entrar no Sistema</button>
+    </form>
+  </div>
+</div>
+
 <div id="mapViewport">
   <canvas id="c"></canvas>
   <div id="navHorizon"></div>
@@ -225,13 +249,23 @@
     <button onclick="document.getElementById('fk').click()" title="Carregar KML"><span class="ic">📂</span><span>KML</span></button>
 <button style="background:#7c3aed" onclick="var p=document.getElementById('peq');p.style.display=p.style.display=='block'?'none':'block'" title="Painel de Equipes"><span class="ic">🛻</span><span>Equipes</span></button>
     <button id="btnMarcarFogoRail" style="background:#dc2626" onclick="alternarModoMarcarFogo()" title="Clique no mapa para fixar foco e simular propagação"><span class="ic">🔥</span><span>Fogo</span></button>
+    <button id="btnCaptacaoRail" style="background:#0284c7" onclick="alternarModoCaptacao(true)" title="Cadastrar ponto de captação de água"><span class="ic">💧</span><span>Captação</span></button>
     <select id="pv" onchange="ch={};_chOrder=[];_chCount=0;_tileQueue=[];draw()" title="Tipo de Mapa">
       <option value="esri">🛰️ HD</option>
       <option value="esri_hybrid">🛰️ Rót.</option>
       <option value="osm">🛣️ OSM</option>
     </select>
     <input id="bq" placeholder="🔍 Faz..." oninput="flt()" title="Buscar Fazenda">
-    <button id="dispatchLaunch" type="button" onclick="alternarPainelDespacho()" title="Abrir despacho operacional"><span class="ic">🚒</span><span>Despacho</span></button>
+    <button id="dispatchLaunch" type="button" onclick="alternarPainelDespacho()" title="Abrir ocorrências"><span class="ic">🚒</span><span>Ocorrências</span></button>
+  </div>
+  <div id="captacaoForm" style="display:none;position:fixed;z-index:9999;left:72px;top:72px;width:270px;max-width:calc(100vw - 88px);background:rgba(13,20,29,.99);border:1px solid #38bdf8;border-top:3px solid #0ea5e9;border-radius:10px;padding:11px;color:#f8fafc;box-shadow:0 10px 30px rgba(0,0,0,.85);pointer-events:auto;user-select:text;-webkit-user-select:text;touch-action:pan-y" onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:12px;color:#7dd3fc">💧 PONTO DE CAPTAÇÃO</b><button type="button" aria-label="Fechar" onclick="event.stopPropagation();alternarModoCaptacao(false)" style="width:auto;margin:0;padding:3px 7px;background:#7f1d1d;color:#fff;border:0;border-radius:5px;font-size:14px;cursor:pointer;pointer-events:auto">✕</button></div>
+    <label for="captacaoNome" style="display:block;font-size:10px;color:#cbd5e1;margin:6px 0 3px">Nome do ponto</label>
+    <input id="captacaoNome" type="text" autocomplete="off" placeholder="Ex.: Captação Fazenda São João" style="width:100%;box-sizing:border-box;margin:0 0 7px;padding:9px;background:#080d14;border:1px solid #475569;border-radius:6px;color:white;font-size:14px;cursor:text;user-select:text;-webkit-user-select:text;pointer-events:auto;touch-action:manipulation">
+    <label for="captacaoCoord" style="display:block;font-size:10px;color:#cbd5e1;margin:3px 0">Coordenadas (latitude, longitude)</label>
+    <textarea id="captacaoCoord" rows="2" placeholder="-20.471468, -53.676480" style="width:100%;box-sizing:border-box;margin:0;padding:8px;background:#080d14;border:1px solid #475569;border-radius:6px;color:white;font-size:14px;resize:vertical;cursor:text;user-select:text;-webkit-user-select:text;pointer-events:auto;touch-action:manipulation"></textarea>
+    <div style="font-size:9px;color:#94a3b8;margin:5px 0 9px">Cole as coordenadas em graus decimais.</div>
+    <button type="button" onclick="concluirPontoCaptacao()" style="width:100%;background:#0284c7;padding:9px;border-radius:6px;font-size:12px;font-weight:bold">✓ CONCLUIR</button>
   </div>
   <div id="drawer">
     <div id="mb"></div>
@@ -396,14 +430,6 @@ var pistasPouso = [
   { n: "PP. Faz. Recreio", a: -20.210846, o: -53.774833, cat: "Terceiros" }
 ];
 var mostrarPistas = true;
-  
-  // PONTOS DE CAPTAÇÃO DE ÁGUA
-var pontosCaptacao = JSON.parse(
-  localStorage.getItem("alfa_pontos_captacao") || "[]"
-);
-
-var mostrarPontosCaptacao = true;
-  
 function corCategoriaPista(cat){
   if(cat === "Própria") return "#22c55e";
   if(cat === "Madeira de mercado") return "#38bdf8";
@@ -418,7 +444,7 @@ var frota = [
   "Pipa CRP-01","Pipa CRP-02","Pipa CRP-03","Pipa CRP-04","Pipa CRP-05",
   "Pipa CP-01","Pipa CP-02","Pipa CP-03","Pipa CP-04","Pipa CP-05",
   "Pipa PG-01","Pipa PG-02","Pipa PG-03",
-  "IP-MS-10","IP-MS-11","IP-MS-12","Tecnico Patrio",
+  "IP-MS-10","IP-MS-11","IP-MS-12"
 ];
 
 var txEq = document.getElementById("txEq");
@@ -1051,12 +1077,13 @@ function draw(){
     ctx.lineWidth = at ? 2.5 : 1.5;
     ctx.fill(); ctx.stroke();
 
-    if(at || zm >= 13){
+    if(at || zm >= 10){
       var mx = Math.round(sx / f.pts.length), my = Math.round(sy / f.pts.length);
-      ctx.font = "bold 11px Arial";
-      var tw = ctx.measureText(f.n).width + 10;
+      var fontSize = zm < 12 ? 9.5 : 11;
+      ctx.font = "bold " + fontSize + "px Arial";
+      var tw = ctx.measureText(f.n).width + 8;
       ctx.fillStyle = "rgba(15, 22, 30, 0.85)";
-      ctx.fillRect(mx - tw/2, my - 10, tw, 18);
+      ctx.fillRect(mx - tw/2, my - (fontSize * 0.9), tw, fontSize + 6);
       ctx.fillStyle = at ? "#00d285" : "#fbbf24";
       ctx.textAlign = "center";
       ctx.fillText(f.n, mx, my + 3);
@@ -3237,6 +3264,9 @@ function abrirCadastroOcorrencia(la, lo, id){
   document.getElementById("occHorarioCombate").value=item.horarioCombate||"";
   document.getElementById("occHorarioRescaldo").value=item.horarioRescaldo||"";
   document.getElementById("occHorarioFinal").value=item.horarioFinal||"";
+  var hojeRel=new Date(); var dataRel=hojeRel.getFullYear()+"-"+String(hojeRel.getMonth()+1).padStart(2,"0")+"-"+String(hojeRel.getDate()).padStart(2,"0");
+  var relFields={occRelData:item.relData||dataRel,occRelMunicipio:item.relMunicipio||"Ribas do Rio Pardo",occRelNucleo:item.relNucleo||"",occRelUP:item.relUP||"",occRelTR:item.relTR||"Não",occRelMadeira:item.relMadeira||"",occRelArea:item.relArea||"Não Houve",occRelCausa:item.relCausa||"",occRelDenuncia:item.relDenuncia||"",occRelEmpresas:item.relEmpresas||"Suzano",occRelBrigadistas:item.relBrigadistas||"",occRelSuzPipa:item.relSuzPipa||"",occRelSuzLeves:item.relSuzLeves||"",occRelSuzMulti:item.relSuzMulti||"0",occRelSuzMaquinas:item.relSuzMaquinas||"0",occRelTerPipa:item.relTerPipa||"0",occRelTerLeves:item.relTerLeves||"0",occRelTerMulti:item.relTerMulti||"0",occRelTerMaquinas:item.relTerMaquinas||"0",occRelObs:item.relObs||""};
+  Object.keys(relFields).forEach(function(id){var el=document.getElementById(id);if(el)el.value=relFields[id];});
   document.getElementById("occFazenda").dataset.value=item.fazenda||"";
   preencherFazendaProxima(lat,lon,item.fazenda||"");
   document.getElementById("occFazenda").value=item.fazenda||"";
@@ -3290,6 +3320,7 @@ function salvarOcorrenciaFogo(){
     equipeDeslocamento:equipe,distanciaKm:dist?dist.km:null,tempoMin:dist?dist.min:null,fazenda:document.getElementById("occFazenda").value,
     horarioAcionado:document.getElementById("occHorarioAcionado").value,horarioChegada:document.getElementById("occHorarioChegada").value,
     horarioCombate:document.getElementById("occHorarioCombate").value,horarioRescaldo:document.getElementById("occHorarioRescaldo").value,horarioFinal:document.getElementById("occHorarioFinal").value,
+    relData:valorRel("occRelData"),relMunicipio:valorRel("occRelMunicipio"),relNucleo:valorRel("occRelNucleo"),relUP:valorRel("occRelUP"),relTR:valorRel("occRelTR"),relMadeira:valorRel("occRelMadeira"),relArea:valorRel("occRelArea"),relCausa:valorRel("occRelCausa"),relDenuncia:valorRel("occRelDenuncia"),relEmpresas:valorRel("occRelEmpresas"),relBrigadistas:valorRel("occRelBrigadistas"),relSuzPipa:valorRel("occRelSuzPipa"),relSuzLeves:valorRel("occRelSuzLeves"),relSuzMulti:valorRel("occRelSuzMulti"),relSuzMaquinas:valorRel("occRelSuzMaquinas"),relTerPipa:valorRel("occRelTerPipa"),relTerLeves:valorRel("occRelTerLeves"),relTerMulti:valorRel("occRelTerMulti"),relTerMaquinas:valorRel("occRelTerMaquinas"),relObs:valorRel("occRelObs"),
     fotos:fotos,atualizado:new Date().toISOString()};
   var idx=ocorrenciasFogo.findIndex(function(x){return x.id===item.id;});if(idx>=0)ocorrenciasFogo[idx]=item;else ocorrenciasFogo.push(item);
   try{localStorage.setItem("ocorrencias_fogo_mapa_v1",JSON.stringify(ocorrenciasFogo));}catch(e){alert("Não foi possível salvar. O armazenamento pode estar cheio por causa das fotos.");return;}
@@ -3407,6 +3438,30 @@ c.addEventListener("click",function(e){
    <label>Horário de início do rescaldo</label><input id="occHorarioRescaldo" type="time">
    <label>Horário de finalização do combate</label><input id="occHorarioFinal" type="time">
   </details>
+  <details class="occ-section"><summary>📄 Dados complementares do relatório RIB/MS</summary>
+   <label>Data da ocorrência</label><input id="occRelData" type="date">
+   <label>Município</label><input id="occRelMunicipio" placeholder="Ribas do Rio Pardo">
+   <label>Núcleo</label><input id="occRelNucleo" placeholder="Ex.: CS7">
+   <label>UP de referência</label><input id="occRelUP" placeholder="Ex.: C1AO28">
+   <label>TR</label><select id="occRelTR"><option>Não</option><option>Sim</option></select>
+   <label>Tipo de madeira / material</label><input id="occRelMadeira" placeholder="Ex.: Carreta">
+   <label>Área atingida (ha/m³)</label><input id="occRelArea" placeholder="Ex.: Não Houve">
+   <label>Causa provável</label><input id="occRelCausa" placeholder="Ex.: Acidental">
+   <label>Horário da denúncia</label><input id="occRelDenuncia" type="time">
+   <label>Empresas presentes</label><input id="occRelEmpresas" placeholder="Suzano / SWG / Corpo de Bombeiros">
+   <label>Quantidade de brigadistas</label><input id="occRelBrigadistas" type="number" min="0" placeholder="0">
+   <b style="display:block;margin:10px 0 5px;color:#93c5fd">Estrutura utilizada — Suzano</b>
+   <label>Caminhão pipa</label><input id="occRelSuzPipa" type="number" min="0" value="0">
+   <label>Veículos leves</label><input id="occRelSuzLeves" type="number" min="0" value="0">
+   <label>Multitarefas</label><input id="occRelSuzMulti" type="number" min="0" value="0">
+   <label>Máquinas de linha amarela</label><input id="occRelSuzMaquinas" type="number" min="0" value="0">
+   <b style="display:block;margin:10px 0 5px;color:#93c5fd">Estrutura utilizada — terceiros</b>
+   <label>Caminhão pipa</label><input id="occRelTerPipa" type="number" min="0" value="0">
+   <label>Veículos leves</label><input id="occRelTerLeves" type="number" min="0" value="0">
+   <label>Multitarefas</label><input id="occRelTerMulti" type="number" min="0" value="0">
+   <label>Máquinas de linha amarela</label><input id="occRelTerMaquinas" type="number" min="0" value="0">
+   <label>Observações</label><textarea id="occRelObs" placeholder="Descreva o atendimento e o resultado da ocorrência"></textarea>
+  </details>
   <details class="occ-section"><summary>📎 Anexar fotos da ocorrência</summary>
   <div class="occ-photo"><span>🔥 Fogo no início do combate</span><input id="occFoto_inicioCombate" type="file" accept="image/*" onchange="anexarFotoOcorrencia('inicioCombate',this)"><small id="occFotoStatus_inicioCombate">Nenhuma foto anexada</small></div>
   <div class="occ-photo"><span>💧 Fogo no início do rescaldo</span><input id="occFoto_inicioRescaldo" type="file" accept="image/*" onchange="anexarFotoOcorrencia('inicioRescaldo',this)"><small id="occFotoStatus_inicioRescaldo">Nenhuma foto anexada</small></div>
@@ -3427,11 +3482,54 @@ c.addEventListener("click",function(e){
    <button id="occRemoveFocusBtn" type="button" onclick="removerFocoOcorrencia(ocorrenciaEmEdicao)" style="background:#92400e;display:none;flex:1;min-height:42px;font-weight:bold">📍 REMOVER FOCO</button>
    <button id="occDeleteBtn" type="button" onclick="excluirOcorrenciaFogo(ocorrenciaEmEdicao)" style="background:#b91c1c;display:none;flex:1;min-height:42px;font-weight:bold">🗑️ EXCLUIR OCORRÊNCIA</button>
    <button onclick="salvarOcorrenciaFogo()" style="background:#16a34a;flex:1">💾 Salvar no mapa</button>
+   <button id="occCloseReportBtn" onclick="encerrarGerarRelatorio()" style="background:#0f766e;flex:1 1 100%;font-weight:bold">🏁 Encerrar ocorrência e gerar relatório</button>
    <button onclick="fecharCadastroOcorrencia()" style="background:#475569;flex:1">Cancelar</button>
   </div>
  </div>
 </div>
 
+
+<div id="occReportModal" style="display:none;position:fixed;inset:0;z-index:10020;background:#020617ed;align-items:center;justify-content:center;padding:12px">
+ <div style="width:min(680px,100%);max-height:92vh;overflow:auto;background:#0f172a;border:1px solid #334155;border-radius:12px;padding:14px;color:#e2e8f0">
+  <h3 style="margin:0 0 8px">📄 Relatório de Ocorrência — RIB/MS</h3>
+  <p style="font-size:12px;color:#94a3b8;margin:0 0 8px">Revise o texto gerado. Você pode copiar ou baixar o relatório.</p>
+  <textarea id="occReportText" style="width:100%;height:55vh;min-height:280px;resize:vertical;background:#020617;color:#f8fafc;border:1px solid #475569;border-radius:8px;padding:10px;font:12px/1.55 monospace"></textarea>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+   <button type="button" onclick="copiarRelatorioOcorrencia()" style="flex:1;background:#2563eb">📋 Copiar relatório</button>
+   <button type="button" onclick="baixarRelatorioOcorrencia()" style="flex:1;background:#0f766e">⬇️ Baixar TXT</button>
+   <button type="button" onclick="document.getElementById('occReportModal').style.display='none'" style="flex:1;background:#475569">Fechar</button>
+  </div>
+ </div>
+</div>
+<script>
+function valorRel(id){var e=document.getElementById(id);return e?String(e.value||"").trim():"";}
+function duracaoRel(a,b){if(!a||!b)return "Não Houve";var p=a.split(":").map(Number),q=b.split(":").map(Number);var d=(q[0]*60+q[1])-(p[0]*60+p[1]);if(d<0)d+=1440;return String(Math.floor(d/60)).padStart(2,"0")+":"+String(d%60).padStart(2,"0");}
+function relValor(v){return v&&String(v).trim()?String(v).trim():"Não informado";}
+function encerrarGerarRelatorio(){
+ if(!coordenadaNovaOcorrencia){alert("Abra os dados da ocorrência antes de encerrar.");return;}
+ if(!confirm("Deseja encerrar esta ocorrência e gerar o relatório RIB/MS?"))return;
+ var idAntes=ocorrenciaEmEdicao;
+ salvarOcorrenciaFogo();
+ var item=idAntes?ocorrenciasFogo.find(function(x){return x.id===idAntes;}):ocorrenciasFogo.find(function(x){return Number(x.a)===Number(pin.a)&&Number(x.o)===Number(pin.o);});
+ if(!item){alert("Não foi possível salvar os dados da ocorrência.");return;}
+ item.status="combatido";item.encerrada=true;item.horarioEncerramento=horarioAgora();
+ try{localStorage.setItem("ocorrencias_fogo_mapa_v1",JSON.stringify(ocorrenciasFogo));}catch(e){alert("Não foi possível registrar o encerramento.");return;}
+ var km=item.distanciaKm!=null?Number(item.distanciaKm).toFixed(1)+" km":"Não informado";
+ var min=item.tempoMin!=null?String(item.tempoMin).padStart(2,"0")+" min":"Não informado";
+ var inicio=item.horarioCombate||"",fim=item.horarioRescaldo||item.horarioFinal||"";
+ var rel=[
+ "*RELATÓRIO DE OCORRÊNCIA - RIB/MS*","",
+ "*Data:* "+relValor(item.relData),"*Fazenda de Referência:* "+relValor(item.fazenda||item.foco),"*Município:* "+relValor(item.relMunicipio),"*Núcleo:* "+relValor(item.relNucleo),"*UP* de Referência: "+relValor(item.relUP),"*TR:* "+relValor(item.relTR||"Não"),"*Tipo de madeira:* "+relValor(item.relMadeira),"*Área Atingida (ha/m³):* "+relValor(item.relArea),"*Causa Provável:* "+relValor(item.relCausa),
+ "*Horário de denúncia:* "+relValor(item.relDenuncia),"*Horário de acionamento:* "+relValor(item.horarioAcionado),"*Tempo de deslocamento:* "+(item.horarioAcionado&&item.horarioChegada?duracaoRel(item.horarioAcionado,item.horarioChegada):(item.tempoMin!=null?String(Math.floor(item.tempoMin/60)).padStart(2,"0")+":"+String(item.tempoMin%60).padStart(2,"0"):"Não informado")),"*Distância (KM):* "+km,
+ "*Horário de início do combate:* "+relValor(item.horarioCombate),"*Horário de fim do combate:* "+relValor(item.horarioRescaldo||item.horarioFinal),"*Tempo de Combate:* "+(inicio&&item.horarioRescaldo?duracaoRel(inicio,item.horarioRescaldo):"Não Houve"),"*Horário início do rescaldo:* "+relValor(item.horarioRescaldo),"*Horário de fim do rescaldo:* "+relValor(item.horarioFinal),"*Tempo de Rescaldo:* "+(item.horarioRescaldo&&item.horarioFinal?duracaoRel(item.horarioRescaldo,item.horarioFinal):"Não Houve"),
+ "*Empresas presentes:* "+relValor(item.relEmpresas),"*Quantidade de Brigadistas:* "+relValor(item.relBrigadistas),"","*ESTRUTURA UTILIZADA SUZANO:*"," Caminhão Pipa: "+relValor(item.relSuzPipa)," Veículos leves: "+relValor(item.relSuzLeves)," Multitarefas: "+relValor(item.relSuzMulti)," Máquinas de linha amarela: "+relValor(item.relSuzMaquinas),"","*ESTRUTURA UTILIZADA DE TERCEIROS:*"," Caminhão Pipa: "+relValor(item.relTerPipa)," Veículos leves: "+relValor(item.relTerLeves)," Multitarefas: "+relValor(item.relTerMulti)," Máquinas de linha amarela: "+relValor(item.relTerMaquinas),"","OBS: "+relValor(item.relObs||"Não informado")
+ ];
+ document.getElementById("occReportText").value=rel.join("\n");document.getElementById("occReportModal").style.display="flex";
+ if(document.getElementById("dispatchPanel")&&document.getElementById("dispatchPanel").style.display==="block")renderizarPainelDespacho();draw();
+}
+function copiarRelatorioOcorrencia(){var t=document.getElementById("occReportText");t.select();try{document.execCommand("copy");alert("Relatório copiado.");}catch(e){alert("Selecione e copie o texto manualmente.");}}
+function baixarRelatorioOcorrencia(){var t=document.getElementById("occReportText").value;var b=new Blob([t],{type:"text/plain;charset=utf-8"});var u=URL.createObjectURL(b);var a=document.createElement("a");a.href=u;a.download="Relatorio_RIB_MS_"+(valorRel("occRelData")||new Date().toISOString().slice(0,10))+".txt";a.click();setTimeout(function(){URL.revokeObjectURL(u);},1000);}
+</script>
 
 <!-- PAINEL DE DESPACHO OPERACIONAL -->
 <style>
@@ -3489,100 +3587,178 @@ function dpVerEquipes(id){var o=ocorrenciasFogo.find(function(x){return x.id===i
  destino.innerHTML='<div class="dp-muted" style="margin-top:7px">Ordenadas pela distância estimada em linha de base. A rota rodoviária pode ser consultada após selecionar.</div>'+lista.map(function(x){return '<div class="dp-row" style="padding:6px 0;border-top:1px solid #334155"><span><b>'+dpEsc(nomeCurtoEquipe(x.e.n))+'</b><div class="dp-muted">'+x.d.km.toFixed(1)+' km • ~'+x.d.min+' min'+(x.ocupada?' • já empenhada':'')+'</div></span><span><button class="dp-btn green" '+(x.ocupada?'disabled style="opacity:.45"':'')+' onclick="dpDespachar(\''+dpEsc(id)+'\','+x.i+')">Acionar</button><button class="dp-btn" onclick="rotaEquipeUnica('+x.i+','+Number(o.a)+','+Number(o.o)+')">Rota</button></span></div>';}).join('');
 }
 function dpDespachar(id,idx){var o=ocorrenciasFogo.find(function(x){return x.id===id;}),e=eqs[idx];if(!o||!e)return;if(dpEquipeOcupada(e.n)){alert('Esta equipe já está empenhada em uma ocorrência ativa.');return;}o.equipeDeslocamento=e.n;o.status='deslocamento';if(!o.horarioAcionado)o.horarioAcionado=horarioAgora();o.distanciaKm=dpInfoEquipe(e,o).km;o.tempoMin=dpInfoEquipe(e,o).min;o.atualizado=new Date().toISOString();salvarDadosEtapas(o);renderizarPainelDespacho();draw();}
+
+
+// ============================================================================
+// PONTOS DE CAPTAÇÃO DE ÁGUA — marcadores manuais e persistentes
+// ============================================================================
+var pontosCaptacaoAgua = [];
+var modoAdicionarCaptacao = false;
+try {
+  pontosCaptacaoAgua = JSON.parse(localStorage.getItem("sistema_alfa_pontos_captacao_v1") || "[]");
+  if(!Array.isArray(pontosCaptacaoAgua)) pontosCaptacaoAgua = [];
+} catch(e) { pontosCaptacaoAgua = []; }
+
+function salvarPontosCaptacao(){
+  try { localStorage.setItem("sistema_alfa_pontos_captacao_v1", JSON.stringify(pontosCaptacaoAgua)); }
+  catch(e) { alert("Não foi possível salvar os pontos de captação neste aparelho."); }
+}
+function alternarModoCaptacao(forcar){
+  var abrir = typeof forcar === "boolean" ? forcar : document.getElementById("captacaoForm").style.display === "none";
+  var painel = document.getElementById("captacaoForm");
+  painel.style.display = abrir ? "block" : "none";
+  modoAdicionarCaptacao = false;
+  var b = document.getElementById("btnCaptacaoRail");
+  if(b) b.classList.toggle("btn-captacao-ativo", abrir);
+  if(abrir){
+    document.getElementById("ctx").style.display = "none";
+    setTimeout(function(){ var campo=document.getElementById("captacaoNome"); if(campo) campo.focus(); }, 80);
+  }
+}
+function concluirPontoCaptacao(){
+  var nome = document.getElementById("captacaoNome").value.trim();
+  var texto = document.getElementById("captacaoCoord").value.trim();
+  var partes = texto.split(/[;,\s]+/).filter(Boolean);
+  if(!nome){ alert("Informe o nome do ponto de captação."); document.getElementById("captacaoNome").focus(); return; }
+  if(partes.length !== 2 || !isFinite(Number(partes[0])) || !isFinite(Number(partes[1]))){ alert("Coordenadas inválidas. Cole latitude e longitude, por exemplo: -20.471468, -53.676480"); return; }
+  var a=Number(partes[0]), o=Number(partes[1]);
+  if(Math.abs(a)>90 || Math.abs(o)>180){ alert("Coordenadas fora dos limites válidos. Confira latitude e longitude."); return; }
+  pontosCaptacaoAgua.push({n:nome,a:a,o:o});
+  salvarPontosCaptacao();
+  // Centraliza o mapa no ponto recém-cadastrado e aproxima para facilitar a conferência.
+  cLa=a; cLo=o; zm=Math.max(zm,14);
+  ch={}; _chOrder=[]; _chCount=0; _tileQueue=[];
+  alternarModoCaptacao(false);
+  document.getElementById("captacaoNome").value="";
+  document.getElementById("captacaoCoord").value="";
+  draw();
+  mostrarAvisoCopia("💧 Ponto cadastrado e localizado no mapa");
+}
+function desenharPontosCaptacao(){
+  if(!pontosCaptacaoAgua.length) return;
+  ctx.save();
+  pontosCaptacaoAgua.forEach(function(p){
+    var q = ll2s(p.a, p.o);
+    if(q.x < -30 || q.x > W+30 || q.y < -30 || q.y > H+30) return;
+    ctx.font = "17px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("💧", q.x, q.y);
+  });
+  ctx.restore();
+}
+function localizarCaptacaoNaTela(x,y){
+  for(var i=pontosCaptacaoAgua.length-1;i>=0;i--){
+    var q=ll2s(pontosCaptacaoAgua[i].a,pontosCaptacaoAgua[i].o);
+    if(Math.hypot(x-q.x,y-q.y)<=19) return i;
+  }
+  return -1;
+}
+function abrirCardCaptacao(i,x,y){
+  var p=pontosCaptacaoAgua[i]; if(!p) return;
+  var m=document.getElementById("ctx");
+  m.style.left=Math.min(Math.max(8,W-235),x)+"px";
+  m.style.top=Math.min(Math.max(8,H-145),y)+"px";
+  m.style.display="block";
+  m.innerHTML = "<div style='color:#38bdf8;border-bottom:1px solid #334155;padding-bottom:5px;margin-bottom:5px;cursor:default'>💧 PONTO DE CAPTAÇÃO</div>"+
+    "<div style='font-size:11px;color:#e2e8f0;padding:3px'>"+(p.n||"Ponto de Captação")+"</div>"+
+    "<div style='font-size:10.5px;color:#94a3b8;padding:3px'>"+p.a.toFixed(6)+", "+p.o.toFixed(6)+"</div>"+
+    "<div onclick='compLoc("+p.a+","+p.o+")' style='color:#38bdf8;padding:7px;text-align:center;border-top:1px solid #334155'>📋 Copiar coordenadas</div>"+
+    "<div onclick='removerPontoCaptacao("+i+")' style='color:#f87171;padding:7px;text-align:center;border-top:1px solid #334155'>🗑️ Remover ponto</div>";
+}
+function removerPontoCaptacao(i){
+  if(i<0 || i>=pontosCaptacaoAgua.length) return;
+  if(!confirm("Remover este ponto de captação do mapa?")) return;
+  pontosCaptacaoAgua.splice(i,1); salvarPontosCaptacao();
+  document.getElementById("ctx").style.display="none"; draw();
+}
+function cadastrarPontoCaptacao(a,o){
+  var nome=prompt("Nome do ponto de captação:","Ponto de Captação " + (pontosCaptacaoAgua.length+1));
+  if(nome===null){ alternarModoCaptacao(false); return; }
+  nome=nome.trim() || ("Ponto de Captação " + (pontosCaptacaoAgua.length+1));
+  pontosCaptacaoAgua.push({n:nome,a:a,o:o});
+  salvarPontosCaptacao(); alternarModoCaptacao(false); draw();
+  mostrarAvisoCopia("💧 Ponto de captação cadastrado no mapa");
+}
+var _rawDrawCaptacao = _rawDraw;
+_rawDraw = function(){ _rawDrawCaptacao(); desenharPontosCaptacao(); };
+
+// Permite consultar ou remover um ponto já cadastrado ao tocar no marcador.
+c.addEventListener("click", function(e){
+  var idx=localizarCaptacaoNaTela(e.clientX,e.clientY);
+  if(idx>=0){
+    e.preventDefault(); e.stopImmediatePropagation();
+    abrirCardCaptacao(idx,e.clientX,e.clientY);
+  }
+}, true);
+
 </script>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-import {
-  getAuth,
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  signOut
-} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
-
-const firebaseConfig = {
-  apiKey: "SUA_API_KEY",
-  authDomain: "alfa-gps-b8450.firebaseapp.com",
-  databaseURL: "https://alfa-gps-b8450-default-rtdb.firebaseio.com",
-  projectId: "alfa-gps-b8450",
-  storageBucket: "alfa-gps-b8450.firebasestorage.app",
-  messagingSenderId: "53990410232",
-  appId: "1:53990410232:web:7c5f4607ae787c35d9b80d"
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-
-window.alfaLogin = async function(email, senha) {
-  return signInWithEmailAndPassword(auth, email, senha);
-};
-
-window.alfaLogout = function() {
-  return signOut(auth);
-};
-
-onAuthStateChanged(auth, user => {
-  if (!user) {
-    document.body.innerHTML = `
-      <div style="background:#111827;color:white;height:100vh;display:flex;align-items:center;justify-content:center;font-family:Arial">
-        <div style="background:#1f2937;padding:30px;border-radius:15px;width:85%;max-width:350px">
-          <h2>SISTEMA ALFA GPS</h2>
-          <input id="email" type="email" placeholder="E-mail" style="padding:12px;width:90%;margin:8px 0">
-          <input id="senha" type="password" placeholder="Senha" style="padding:12px;width:90%;margin:8px 0">
-          <button id="entrar" style="padding:12px;width:100%;margin-top:10px">ENTRAR</button>
-          <p id="erro"></p>
-        </div>
-      </div>`;
-    document.getElementById("entrar").onclick = async () => {
-      try {
-        await window.alfaLogin(
-          document.getElementById("email").value,
-          document.getElementById("senha").value
-        );
-        location.reload();
-      } catch (e) {
-        document.getElementById("erro").textContent = "E-mail ou senha inválidos.";
-      }
-    };
-  }
-});
-</script></body>
-  <!-- TELA DE BLOQUEIO POR SENHA -->
-<div id="tela-bloqueio" style="position:fixed;inset:0;background:#111827;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999999;font-family:sans-serif;padding:20px;">
-  <div style="background:#1f2937;padding:24px;border-radius:12px;width:100%;max-width:340px;box-shadow:0 10px 25px rgba(0,0,0,0.5);text-align:center;">
-    <h2 style="margin:0 0 8px;font-size:20px;">Acesso Restrito</h2>
-    <p style="margin:0 0 16px;font-size:14px;color:#9ca3af;">Insira a senha da equipa para abrir o mapa.</p>
-    <input type="password" id="campo-senha" placeholder="Senha" style="width:100%;padding:12px;border-radius:8px;border:1px solid #374151;background:#111827;color:#fff;font-size:16px;box-sizing:border-box;margin-bottom:12px;" onkeypress="if(event.key==='Enter') verificarSenha()">
-    <button onclick="verificarSenha()" style="width:100%;padding:12px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-size:16px;font-weight:bold;cursor:pointer;">Entrar</button>
-    <p id="erro-senha" style="color:#ef4444;font-size:13px;margin:10px 0 0;display:none;">Senha incorreta.</p>
-  </div>
-</div>
 
 <script>
-  // Hash SHA-256 da senha (padrão atual: Alfa2026)
-  const HASH_CORRETO = "8c5b6e8a9c3b8e4f9a2d1c7b6a5e4f3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f";
+(function(){
+  // Altere o login ADM e a senha abaixo conforme desejar:
+  var LOGIN_ADM_SISTEMA = "Alessandrodorneles@Alfa.com";
+  var SENHA_SISTEMA = "Brigada2026";
+  var CHAVE_SESSAO = "mapa_despacho_autenticado_v2";
 
-  async function gerarHash(texto) {
-    const encoder = new TextEncoder();
-    const dados = encoder.encode(texto);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', dados);
-    return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+  function desbloquearTela(){
+    var ov = document.getElementById("authLockOverlay");
+    if(ov) ov.style.display = "none";
   }
 
-  // Libera automaticamente se já entrou nesta sessão
-  if (sessionStorage.getItem('mapa_autenticado') === 'sim') {
-    document.getElementById('tela-bloqueio').style.display = 'none';
-  }
+  window.alternarVisibilidadeSenha = function(){
+    var inp = document.getElementById("authLockInput");
+    var btn = document.getElementById("toggleSenhaBtn");
+    if(!inp) return;
+    var mostrar = (inp.type === "password");
+    inp.type = mostrar ? "text" : "password";
+    if(btn) btn.textContent = mostrar ? "🙈" : "👁️";
+  };
 
-  async function verificarSenha() {
-    const digitada = document.getElementById('campo-senha').value;
-    const hashDigitado = await gerarHash(digitada);
-    if (hashDigitado === HASH_CORRETO || digitada === "Brigada2026") {
-      sessionStorage.setItem('mapa_autenticado', 'sim');
-      document.getElementById('tela-bloqueio').style.display = 'none';
+  window.verificarSenhaAcesso = function(e){
+    if(e) e.preventDefault();
+    var loginInp = document.getElementById("authLoginAdmInput");
+    var inp = document.getElementById("authLockInput");
+    var err = document.getElementById("authLockErro");
+    if(!loginInp || !inp) return false;
+
+    var loginDigitado = loginInp.value.trim().toUpperCase();
+    var loginValido = (loginDigitado === LOGIN_ADM_SISTEMA.toUpperCase());
+    var senhaValida = (inp.value === SENHA_SISTEMA);
+
+    if(loginValido && senhaValida){
+      try { sessionStorage.setItem(CHAVE_SESSAO, "1"); } catch(_){}
+      if(err) err.style.display = "none";
+      loginInp.style.borderColor = "#334155";
+      inp.style.borderColor = "#334155";
+      desbloquearTela();
     } else {
-      document.getElementById('erro-senha').style.display = 'block';
+      if(err) err.style.display = "block";
+      loginInp.style.borderColor = loginValido ? "#334155" : "#ef4444";
+      inp.style.borderColor = senhaValida ? "#334155" : "#ef4444";
+      inp.value = "";
+      if(!loginValido){
+        loginInp.focus();
+      } else {
+        inp.focus();
+      }
     }
-  }
+    return false;
+  };
+
+  try {
+    if(sessionStorage.getItem(CHAVE_SESSAO) === "1"){
+      desbloquearTela();
+    } else {
+      setTimeout(function(){
+        var loginInp = document.getElementById("authLoginAdmInput");
+        if(loginInp) loginInp.focus();
+      }, 100);
+    }
+  } catch(_){}
+})();
 </script>
+
+</body>
 </html>
