@@ -3397,7 +3397,8 @@ c.addEventListener("click",function(e){
 #occModal .occ-team-main{flex:1;min-width:0}
 #occModal .occ-team-main label{display:block;margin:0 0 5px}
 #occModal .occ-add{width:42px;height:42px;flex:0 0 42px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-size:27px;font-weight:bold;line-height:1}
-#occModal .occ-support-summary{font-size:11px;color:#94a3b8;margin-top:5px;line-height:1.5;overflow-wrap:anywhere}
+#occModal .occ-support-summary{font-size:11px;color:#94a3b8;margin-top:6px;line-height:1.5;overflow-wrap:anywhere}
+#occModal .occ-support-item{margin-top:6px;padding:7px 9px;background:#0b1220;border-left:3px solid #f59e0b;border-radius:6px;color:#e2e8f0}
 #occModal .occ-support-popup{margin-top:7px;padding:9px;background:#0b1220;border:1px solid #334155;border-radius:9px;max-height:220px;overflow:auto}
 #occModal .occ-support-head{display:flex;justify-content:space-between;color:#e2e8f0;font-size:12px;margin-bottom:7px}
 #occModal .occ-support-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
@@ -3418,25 +3419,26 @@ c.addEventListener("click",function(e){
   <h3 id="occTitle">🔥 Cadastro da ocorrência de fogo</h3>
   <div id="occCoord" style="font-size:11px;color:#94a3b8"></div>
   <label>Foco em combate / identificação</label><input id="occFoco" placeholder="Ex.: Foco 01 - Projeto / UP">
-  <details class="occ-section"><summary>Detalhes do local</summary>
-   <label>Estruturas existentes no local</label><textarea id="occEstruturas" placeholder="Ex.: casas, galpões, rede elétrica, cercas..."></textarea>
-   <label>Vegetação atingida — selecione uma ou mais</label><div id="occVegetacaoLista" class="occ-checklist"></div>
-  </details>
+
   <div class="occ-team-row">
    <div class="occ-team-main"><label>🚒 Equipe acionada</label><select id="occEquipeDeslocamento" onchange="exibirDadosDeslocamento()"></select></div>
    <button type="button" class="occ-add" onclick="alternarEquipesApoio()" aria-label="Adicionar equipes de apoio" title="Adicionar equipes de apoio">+</button>
   </div>
-  <div id="occApoioResumo" class="occ-support-summary">Nenhuma equipe de apoio selecionada</div>
   <div id="occApoioPopup" class="occ-support-popup" style="display:none"></div>
   <div id="occDistTempo" style="margin-top:5px;color:#fbbf24;font-size:12px">Distância e previsão de chegada conforme posição da equipe no mapa.</div>
-  <details class="occ-section"><summary>Fazenda e horários</summary>
-   <label>Fazenda mais próxima da coordenada</label><select id="occFazenda"></select>
+  <div id="occApoioResumo" class="occ-support-summary">Nenhuma equipe de apoio selecionada</div>
+
+  <details class="occ-section" open><summary>Fazenda e horários</summary>
+   <label>Nome da fazenda (mais próxima ou pesquisar)</label>
+   <input id="occFazendaBusca" type="text" placeholder="Pesquisar fazenda ou manter a mais próxima...">
+   <select id="occFazenda"></select>
    <label>Horário do acionamento</label><input id="occHorarioAcionado" type="time">
-   <label>Horário de chegada da equipe ao local</label><input id="occHorarioChegada" type="time">
-   <label>Horário de início do combate</label><input id="occHorarioCombate" type="time">
-   <label>Horário de início do rescaldo</label><input id="occHorarioRescaldo" type="time">
-   <label>Horário de finalização do combate</label><input id="occHorarioFinal" type="time">
+   <label>Horário do início do combate</label><input id="occHorarioCombate" type="time">
+   <label>Horário da finalização do combate</label><input id="occHorarioFinal" type="time">
+   <label>Horário do início do rescaldo</label><input id="occHorarioRescaldo" type="time">
+   <label>Horário do final do rescaldo</label><input id="occHorarioFimRescaldo" type="time">
   </details>
+
   <details class="occ-section"><summary>📄 Dados complementares do relatório RIB/MS</summary>
    <label>Data da ocorrência</label><input id="occRelData" type="date">
    <label>Município</label><input id="occRelMunicipio" placeholder="Ribas do Rio Pardo">
@@ -3486,48 +3488,110 @@ c.addEventListener("click",function(e){
   </div>
  </div>
 </div>
-
-
-<div id="occReportModal" style="display:none;position:fixed;inset:0;z-index:10020;background:#020617ed;align-items:center;justify-content:center;padding:12px">
- <div style="width:min(680px,100%);max-height:92vh;overflow:auto;background:#0f172a;border:1px solid #334155;border-radius:12px;padding:14px;color:#e2e8f0">
-  <h3 style="margin:0 0 8px">📄 Relatório de Ocorrência — RIB/MS</h3>
-  <p style="font-size:12px;color:#94a3b8;margin:0 0 8px">Revise o texto gerado. Você pode copiar ou baixar o relatório.</p>
-  <textarea id="occReportText" style="width:100%;height:55vh;min-height:280px;resize:vertical;background:#020617;color:#f8fafc;border:1px solid #475569;border-radius:8px;padding:10px;font:12px/1.55 monospace"></textarea>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-   <button type="button" onclick="copiarRelatorioOcorrencia()" style="flex:1;background:#2563eb">📋 Copiar relatório</button>
-   <button type="button" onclick="baixarRelatorioOcorrencia()" style="flex:1;background:#0f766e">⬇️ Baixar TXT</button>
-   <button type="button" onclick="document.getElementById('occReportModal').style.display='none'" style="flex:1;background:#475569">Fechar</button>
-  </div>
- </div>
-</div>
 <script>
-function valorRel(id){var e=document.getElementById(id);return e?String(e.value||"").trim():"";}
-function duracaoRel(a,b){if(!a||!b)return "Não Houve";var p=a.split(":").map(Number),q=b.split(":").map(Number);var d=(q[0]*60+q[1])-(p[0]*60+p[1]);if(d<0)d+=1440;return String(Math.floor(d/60)).padStart(2,"0")+":"+String(d%60).padStart(2,"0");}
-function relValor(v){return v&&String(v).trim()?String(v).trim():"Não informado";}
-function encerrarGerarRelatorio(){
- if(!coordenadaNovaOcorrencia){alert("Abra os dados da ocorrência antes de encerrar.");return;}
- if(!confirm("Deseja encerrar esta ocorrência e gerar o relatório RIB/MS?"))return;
- var idAntes=ocorrenciaEmEdicao;
- salvarOcorrenciaFogo();
- var item=idAntes?ocorrenciasFogo.find(function(x){return x.id===idAntes;}):ocorrenciasFogo.find(function(x){return Number(x.a)===Number(pin.a)&&Number(x.o)===Number(pin.o);});
- if(!item){alert("Não foi possível salvar os dados da ocorrência.");return;}
- item.status="combatido";item.encerrada=true;item.horarioEncerramento=horarioAgora();
- try{localStorage.setItem("ocorrencias_fogo_mapa_v1",JSON.stringify(ocorrenciasFogo));}catch(e){alert("Não foi possível registrar o encerramento.");return;}
- var km=item.distanciaKm!=null?Number(item.distanciaKm).toFixed(1)+" km":"Não informado";
- var min=item.tempoMin!=null?String(item.tempoMin).padStart(2,"0")+" min":"Não informado";
- var inicio=item.horarioCombate||"",fim=item.horarioRescaldo||item.horarioFinal||"";
- var rel=[
- "*RELATÓRIO DE OCORRÊNCIA - RIB/MS*","",
- "*Data:* "+relValor(item.relData),"*Fazenda de Referência:* "+relValor(item.fazenda||item.foco),"*Município:* "+relValor(item.relMunicipio),"*Núcleo:* "+relValor(item.relNucleo),"*UP* de Referência: "+relValor(item.relUP),"*TR:* "+relValor(item.relTR||"Não"),"*Tipo de madeira:* "+relValor(item.relMadeira),"*Área Atingida (ha/m³):* "+relValor(item.relArea),"*Causa Provável:* "+relValor(item.relCausa),
- "*Horário de denúncia:* "+relValor(item.relDenuncia),"*Horário de acionamento:* "+relValor(item.horarioAcionado),"*Tempo de deslocamento:* "+(item.horarioAcionado&&item.horarioChegada?duracaoRel(item.horarioAcionado,item.horarioChegada):(item.tempoMin!=null?String(Math.floor(item.tempoMin/60)).padStart(2,"0")+":"+String(item.tempoMin%60).padStart(2,"0"):"Não informado")),"*Distância (KM):* "+km,
- "*Horário de início do combate:* "+relValor(item.horarioCombate),"*Horário de fim do combate:* "+relValor(item.horarioRescaldo||item.horarioFinal),"*Tempo de Combate:* "+(inicio&&item.horarioRescaldo?duracaoRel(inicio,item.horarioRescaldo):"Não Houve"),"*Horário início do rescaldo:* "+relValor(item.horarioRescaldo),"*Horário de fim do rescaldo:* "+relValor(item.horarioFinal),"*Tempo de Rescaldo:* "+(item.horarioRescaldo&&item.horarioFinal?duracaoRel(item.horarioRescaldo,item.horarioFinal):"Não Houve"),
- "*Empresas presentes:* "+relValor(item.relEmpresas),"*Quantidade de Brigadistas:* "+relValor(item.relBrigadistas),"","*ESTRUTURA UTILIZADA SUZANO:*"," Caminhão Pipa: "+relValor(item.relSuzPipa)," Veículos leves: "+relValor(item.relSuzLeves)," Multitarefas: "+relValor(item.relSuzMulti)," Máquinas de linha amarela: "+relValor(item.relSuzMaquinas),"","*ESTRUTURA UTILIZADA DE TERCEIROS:*"," Caminhão Pipa: "+relValor(item.relTerPipa)," Veículos leves: "+relValor(item.relTerLeves)," Multitarefas: "+relValor(item.relTerMulti)," Máquinas de linha amarela: "+relValor(item.relTerMaquinas),"","OBS: "+relValor(item.relObs||"Não informado")
- ];
- document.getElementById("occReportText").value=rel.join("\n");document.getElementById("occReportModal").style.display="flex";
- if(document.getElementById("dispatchPanel")&&document.getElementById("dispatchPanel").style.display==="block")renderizarPainelDespacho();draw();
-}
-function copiarRelatorioOcorrencia(){var t=document.getElementById("occReportText");t.select();try{document.execCommand("copy");alert("Relatório copiado.");}catch(e){alert("Selecione e copie o texto manualmente.");}}
-function baixarRelatorioOcorrencia(){var t=document.getElementById("occReportText").value;var b=new Blob([t],{type:"text/plain;charset=utf-8"});var u=URL.createObjectURL(b);var a=document.createElement("a");a.href=u;a.download="Relatorio_RIB_MS_"+(valorRel("occRelData")||new Date().toISOString().slice(0,10))+".txt";a.click();setTimeout(function(){URL.revokeObjectURL(u);},1000);}
+(function(){
+  const inputBuscaFazenda = document.getElementById('occFazendaBusca');
+  const selectFazenda = document.getElementById('occFazenda');
+  if (inputBuscaFazenda && selectFazenda) {
+    let opcoesOriginais = [];
+
+    const sincronizarOpcoes = () => {
+      const atuais = Array.from(selectFazenda.options).map(o => ({
+        value: o.value,
+        text: o.text,
+        selected: o.selected
+      }));
+      if (atuais.length > 0 && (!inputBuscaFazenda.value.trim() || opcoesOriginais.length === 0)) {
+        opcoesOriginais = atuais;
+      }
+    };
+
+    const filtrarFazendas = () => {
+      sincronizarOpcoes();
+      const termo = inputBuscaFazenda.value.trim().toLowerCase();
+      const valorAtual = selectFazenda.value;
+      const base = opcoesOriginais.length ? opcoesOriginais : Array.from(selectFazenda.options).map(o => ({
+        value: o.value, text: o.text, selected: o.selected
+      }));
+
+      const filtradas = termo
+        ? base.filter(item => item.text.toLowerCase().includes(termo) || item.value.toLowerCase().includes(termo))
+        : base;
+
+      selectFazenda.innerHTML = '';
+      (filtradas.length ? filtradas : base).forEach((item, idx) => {
+        const opt = document.createElement('option');
+        opt.value = item.value;
+        opt.text = item.text;
+        if (item.value === valorAtual || (!termo && item.selected) || (!termo && idx === 0 && !valorAtual)) {
+          opt.selected = true;
+        }
+        selectFazenda.appendChild(opt);
+      });
+    };
+
+    inputBuscaFazenda.addEventListener('input', filtrarFazendas);
+    const obsSelect = new MutationObserver(() => {
+      if (!inputBuscaFazenda.value.trim()) sincronizarOpcoes();
+    });
+    obsSelect.observe(selectFazenda, { childList: true });
+  }
+
+  function obterTempoEDistanciaEquipe(nomeEquipe) {
+    if (typeof calcularDistanciaEquipe === 'function') {
+      const res = calcularDistanciaEquipe(nomeEquipe);
+      if (res) return {
+        km: res.km ?? res.distancia ?? '--',
+        tempo: res.tempo ?? res.eta ?? '--'
+      };
+    }
+    return { km: 'A calcular', tempo: 'A calcular' };
+  }
+
+  function formatarListaApoio() {
+    const resumoEl = document.getElementById('occApoioResumo');
+    const popupEl = document.getElementById('occApoioPopup');
+    if (!resumoEl) return;
+
+    const selecionadas = Array.from(document.querySelectorAll('#occApoioPopup input[type="checkbox"]:checked'))
+      .map(cb => cb.value || cb.dataset.equipe || cb.closest('label')?.textContent?.trim())
+      .filter(Boolean);
+
+    if (!selecionadas.length && (!popupEl || popupEl.style.display === 'none')) {
+      if (!resumoEl.dataset.customRendered) {
+        resumoEl.textContent = 'Nenhuma equipe de apoio selecionada';
+      }
+      return;
+    }
+
+    if (selecionadas.length) {
+      resumoEl.dataset.customRendered = '1';
+      resumoEl.innerHTML = selecionadas.map(eq => {
+        const info = obterTempoEDistanciaEquipe(eq);
+        return `<div class="occ-support-item">
+          <div><strong>Equipe de apoio:</strong> ${eq}</div>
+          <div><strong>Tempo:</strong> ${info.tempo} &nbsp;|&nbsp; <strong>Distância:</strong> ${info.km} km</div>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  const apoioResumo = document.getElementById('occApoioResumo');
+  if (apoioResumo) {
+    const obsApoio = new MutationObserver(() => {
+      if (obsApoio._paused) return;
+      obsApoio._paused = true;
+      formatarListaApoio();
+      obsApoio._paused = false;
+    });
+    obsApoio.observe(apoioResumo, { childList: true, characterData: true, subtree: true });
+    document.addEventListener('change', (e) => {
+      if (e.target && e.target.closest('#occApoioPopup')) {
+        formatarListaApoio();
+      }
+    });
+  }
+})();
 </script>
 
 <!-- PAINEL DE DESPACHO OPERACIONAL -->
