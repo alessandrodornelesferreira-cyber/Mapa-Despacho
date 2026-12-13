@@ -1077,13 +1077,12 @@ function draw(){
     ctx.lineWidth = at ? 2.5 : 1.5;
     ctx.fill(); ctx.stroke();
 
-    if(at || zm >= 10){
+    if(at || zm >= 13){
       var mx = Math.round(sx / f.pts.length), my = Math.round(sy / f.pts.length);
-      var fontSize = zm < 12 ? 9.5 : 11;
-      ctx.font = "bold " + fontSize + "px Arial";
-      var tw = ctx.measureText(f.n).width + 8;
+      ctx.font = "bold 11px Arial";
+      var tw = ctx.measureText(f.n).width + 10;
       ctx.fillStyle = "rgba(15, 22, 30, 0.85)";
-      ctx.fillRect(mx - tw/2, my - (fontSize * 0.9), tw, fontSize + 6);
+      ctx.fillRect(mx - tw/2, my - 10, tw, 18);
       ctx.fillStyle = at ? "#00d285" : "#fbbf24";
       ctx.textAlign = "center";
       ctx.fillText(f.n, mx, my + 3);
